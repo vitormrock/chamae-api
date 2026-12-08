@@ -1,0 +1,99 @@
+name: Gerar DevLog Semanal
+
+on:
+  schedule:
+    # Toda sexta-feira às 21:00 UTC (18:00 no horário de Brasília)
+    - cron: '0 21 * * 5'
+  workflow_dispatch:
+    inputs:
+      week_number:
+        description: 'Número da semana (opcional, ex: 01). Deixe vazio para calcular automático'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-weekly-devlog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório com histórico completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Montar rascunho da semana a partir do Git
+        id: devlog
+        env:
+          INPUT_WEEK: ${{ github.event.inputs.week_number }}
+        run: |
+          mkdir -p docs/devlog
+
+          if [ -n "$INPUT_WEEK" ]; then
+            WEEK=$(printf "%02d" "$((10#$INPUT_WEEK))")
+          else
+            COUNT=$(find docs/devlog -maxdepth 1 -name 'semana-*.md' | wc -l | tr -d ' ')
+            WEEK=$(printf "%02d" "$((COUNT + 1))")
+          fi
+
+          START_DATE=$(date -u -d "7 days ago" +"%d/%m/%Y")
+          END_DATE=$(date -u +"%d/%m/%Y")
+          FILE="docs/devlog/semana-${WEEK}.md"
+
+          COMMITS=$(git log --since="7 days ago" --no-merges --pretty=format:'- `%h` %s (%ad)' --date=short)
+          if [ -z "$COMMITS" ]; then
+            COMMITS="- Nenhum commit registrado nos últimos 7 dias."
+          fi
+
+          FILES=$(git log --since="7 days ago" --no-merges --name-only --pretty=format:'' \
+            | sed '/^$/d' | sort -u | head -n 25 | sed -e 's/^/- `/' -e 's/$/`/')
+          if [ -z "$FILES" ]; then
+            FILES="- Nenhum arquivo alterado."
+          fi
+
+          cat <<EOF > "$FILE"
+          # Semana ${WEEK} — Diário de Engenharia ChamaÊ (${START_DATE} a ${END_DATE})
+
+          ## 1. Objetivo da Semana
+          <!-- Descreva em 1 ou 2 frases o foco principal desta semana no cronograma -->
+
+          ## 2. Entregas Técnicas (Commits da Semana)
+          ${COMMITS}
+
+          ## 3. Arquivos Alterados
+          ${FILES}
+
+          ## 4. Desafios, Bugs e Investigação (Minhas Palavras)
+          - **O problema enfrentado:** 
+          - **Como investiguei (logs, testes, hipóteses):** 
+          - **Causa raiz e solução aplicada:** 
+
+          ## 5. Decisões de Arquitetura e Trade-offs
+          - **O que escolhi fazer e por quê:** 
+          - **O que abri mão agora (prós e contras):** 
+
+          ## 6. Próximo Passo (Semana Seguinte)
+          - 
+          EOF
+
+          echo "week=$WEEK" >> "$GITHUB_OUTPUT"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Abrir Pull Request com o rascunho da semana
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "docs(devlog): gera rascunho da Semana ${{ steps.devlog.outputs.week }}"
+          branch: "docs/devlog-semana-${{ steps.devlog.outputs.week }}"
+          title: "docs(devlog): Semana ${{ steps.devlog.outputs.week }} — Preencher desafios e decisões"
+          body: |
+            Rascunho gerado automaticamente a partir dos commits da semana.
+
+            **Checklist antes de fazer o Merge:**
+            - [ ] Preencher o objetivo da semana
+            - [ ] Relatar os desafios/bugs reais com suas palavras
+            - [ ] Registrar decisões técnicas e trade-offs
+            - [ ] Revisar se o link da semana está no README principal
+          delete-branch: true
