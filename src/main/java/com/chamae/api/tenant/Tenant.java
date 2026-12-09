@@ -29,5 +29,16 @@ public class Tenant {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal averageTicket;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BusinessSegment segment;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ToneOfVoice toneOfVoice;
+
+    @Column(columnDefinition = "TEXT")
+    private String businessRules;
+
 
 }

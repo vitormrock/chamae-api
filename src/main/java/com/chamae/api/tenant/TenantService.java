@@ -24,6 +24,9 @@ public class TenantService {
         tenant.setName(dto.name());
         tenant.setSlug(dto.slug());
         tenant.setAverageTicket(dto.averageTicket());
+        tenant.setSegment(dto.segment());
+        tenant.setToneOfVoice(dto.toneOfVoice());
+        tenant.setBusinessRules(dto.businessRules());
 
         // 3. Regras de negócio automáticas do ChamaÊ:
         tenant.setActive(true);
@@ -31,5 +34,6 @@ public class TenantService {
 
         // 4. Salvamos no banco de dados:
         return tenantRepository.save(tenant);
+
     }
 }
