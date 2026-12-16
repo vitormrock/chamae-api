@@ -1,33 +1,52 @@
 site_name: Chamaê API
-site_description: Documentação técnica, diário de decisões e guia prático do Chamaê API
+site_description: Diário de engenharia, decisões técnicas, arquitetura BPMN e guia prático do Chamaê API
 site_url: https://vitormrock.github.io/chamae-api/
 repo_url: https://github.com/vitormrock/chamae-api
 repo_name: vitormrock/chamae-api
+copyright: Chamaê API — Construído por Vitor Moreira (@vitormrock)
 
 theme:
   name: material
   language: pt-BR
+  icon:
+    logo: material/message-flash
+    repo: fontawesome/brands/github
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
     - scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Mudar para tema claro
     - scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Mudar para tema escuro
   features:
     - navigation.instant
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
+    - navigation.top
     - navigation.footer
     - search.suggest
     - search.highlight
     - content.code.copy
     - content.tabs.link
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/vitormrock
+      name: GitHub do Vitor Moreira
 
 markdown_extensions:
   - admonition
