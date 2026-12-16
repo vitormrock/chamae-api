@@ -1,0 +1,51 @@
+site_name: Chamaê API
+site_description: Documentação técnica, diário de decisões e guia prático do Chamaê API
+site_url: https://vitormrock.github.io/chamae-api/
+repo_url: https://github.com/vitormrock/chamae-api
+repo_name: vitormrock/chamae-api
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Mudar para tema claro
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Mudar para tema escuro
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - tables
+
+nav:
+  - A Ideia & Decisões:
+      - Início — Por que o Chamaê?: index.md
+      - Diário de Decisões Técnicas: 01-diario-de-decisoes.md
+  - Como Fazer (Guia Rápido):
+      - Git & GitHub — Passo a Passo: 02-git-github-passo-a-passo.md
+      - Docker, Postgres & Diagnóstico: 03-docker-postgres-diagnostico.md
+  - Arquitetura & Código:
+      - Arquitetura & Fluxo (BPMN): 04-arquitetura-e-fluxo.md
+      - "POST /api/tenants": endpoints/tenants.md
